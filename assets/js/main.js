@@ -674,10 +674,21 @@
 		}
 		function build() {
 			map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: true, worldCopyJump: false, minZoom: 3 });
-			L.tileLayer('https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=' + CARTO_KEY, {
+			var ATTR_OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+			var carto = L.tileLayer('https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=' + CARTO_KEY, {
 				maxZoom: 18,
-				attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+				attribution: ATTR_OSM + ' &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
 			}).addTo(map);
+			// Plan B: si CARTO no responde, se usa el mapa de OpenStreetMap oscurecido para que combine
+			var tileErrors = 0, switched = false;
+			carto.on('tileerror', function() {
+				if (switched || ++tileErrors < 4) return;
+				switched = true;
+				map.removeLayer(carto);
+				L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+					maxZoom: 18, className: 'pt-osm-dark', attribution: ATTR_OSM
+				}).addTo(map);
+			});
 			var icon = L.divIcon({ className: 'pt-pin', iconSize: [24, 24] });
 			var iconGroup = function(n) { return L.divIcon({ className: 'pt-pin pt-pin-group', html: '<b>' + n + '</b>', iconSize: [24, 24] }); };
 			var near = L.layerGroup(), far = L.layerGroup(), groups = {}, bounds = [];
@@ -711,20 +722,32 @@
 			var l = document.createElement('link'); l.rel = 'preconnect'; l.href = href; l.crossOrigin = '';
 			document.head.appendChild(l);
 		}
+		// Fuentes de la librería del mapa: si la primera falla o tarda demasiado, se prueba la siguiente
+		var LIB_SOURCES = [
+			'https://unpkg.com/leaflet@1.9.4/dist/',
+			'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/'
+		];
+		function finish(ok) { var w = libWaiters; libWaiters = []; w.forEach(function(f) { f(ok); }); }
+		function tryLib(i) {
+			if (i >= LIB_SOURCES.length) { libState = 0; finish(false); return; }
+			var base = LIB_SOURCES[i], done = false;
+			var css = document.createElement('link');
+			css.rel = 'stylesheet'; css.href = base + 'leaflet.css';
+			document.head.appendChild(css);
+			var js = document.createElement('script');
+			js.src = base + 'leaflet.js';
+			var timer = setTimeout(function() { if (done) return; done = true; js.remove(); css.remove(); tryLib(i + 1); }, 6000);
+			js.onload = function() { if (done) return; done = true; clearTimeout(timer); libState = 2; finish(true); };
+			js.onerror = function() { if (done) return; done = true; clearTimeout(timer); js.remove(); css.remove(); tryLib(i + 1); };
+			document.head.appendChild(js);
+		}
 		function loadLib(cb) {
 			if (cb) libWaiters.push(cb);
-			if (libState === 2) { var w = libWaiters; libWaiters = []; w.forEach(function(f) { f(true); }); return; }
+			if (libState === 2) { finish(true); return; }
 			if (libState === 1) return;
 			libState = 1;
 			preconnect('https://basemaps.cartocdn.com');
-			var css = document.createElement('link');
-			css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-			document.head.appendChild(css);
-			var js = document.createElement('script');
-			js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-			js.onload = function() { libState = 2; var w = libWaiters; libWaiters = []; w.forEach(function(f) { f(true); }); };
-			js.onerror = function() { libState = 0; js.remove(); var w = libWaiters; libWaiters = []; w.forEach(function(f) { f(false); }); };
-			document.head.appendChild(js);
+			tryLib(0);
 		}
 		function show() {
 			if (map) { map.invalidateSize(); setTimeout(function() { map.invalidateSize(); }, 550); return; }
