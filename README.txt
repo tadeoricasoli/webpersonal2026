@@ -211,6 +211,7 @@ Do **not** commit private secrets: API secrets, passwords, Cloudflare tokens or 
 - **Lazy-loaded thumbnails:** only the visible thumbnails and the ones about to scroll into view (600 px ahead) are downloaded, using `IntersectionObserver`. The first four are preloaded for a fast first paint. Older browsers fall back to loading everything.
 - Thumbnails and neighboring photos are preloaded in the lightbox.
 - The map library (Leaflet) is prefetched in the background a few seconds after the page has fully loaded (when the browser is idle), and also as soon as there is intent to open the Map panel (hovering MAP or opening the ☰ menu). Map tiles load only when the panel is opened.
+- **Map fallbacks:** Leaflet is loaded from unpkg; if it fails or takes more than 6 s, it is loaded from jsDelivr instead. If CARTO tiles fail (4 tile errors), the map switches to OpenStreetMap tiles darkened with a CSS filter so it still matches the site.
 - Cloudinary generates each image transformation only once and then serves it from cache. After uploading a new photo, open the site once on desktop and once on mobile so the first visitor never waits for that step.
 
 ---
