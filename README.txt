@@ -48,6 +48,7 @@ tadeoricasoli/
 ├── site.webmanifest      # PWA manifest (name, icons, colors)
 ├── robots.txt            # Allows all crawlers + points to the sitemap
 ├── sitemap.xml           # Single-URL sitemap
+├── _headers              # Security headers (read by Cloudflare, not served as a page)
 └── assets/
     ├── css/
     │   ├── main.css      # Multiverse template styles
@@ -190,6 +191,19 @@ These keys are **public by design**: they are visible in the browser and are pro
 Do **not** commit private secrets: API secrets, passwords, Cloudflare tokens or personal email addresses.
 
 ---
+
+## Security
+
+- **Security headers** (`_headers` file, applied by Cloudflare Workers static assets):
+  - `X-Content-Type-Options: nosniff`
+  - `X-Frame-Options: DENY` and CSP `frame-ancestors 'none'`: the site can't be embedded in other pages (prevents clickjacking).
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+  - `Permissions-Policy`: camera, microphone, geolocation, payment and USB disabled.
+  - `Cross-Origin-Opener-Policy: same-origin`
+  - CSP `base-uri 'self'; object-src 'none'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests`
+- **Cloudflare:** Always Use HTTPS, DNSSEC, `www` → root 301 redirect.
+- **Email anti-spoofing** (the domain sends no email): SPF `v=spf1 -all`, DMARC `p=reject`, null DKIM `*._domainkey` `v=DKIM1; p=`.
+- **Contact form:** honeypot, timing check, spam keywords, link limit and hCaptcha (enforced by Web3Forms).
 
 ## SEO
 
