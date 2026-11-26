@@ -236,7 +236,7 @@ Do **not** commit private secrets: API secrets, passwords, Cloudflare tokens or 
 - **Cloudinary free plan:** transformations are limited to 25 MP source images.
 - **CARTO's free tier is revocable.** If the map shows "API KEY REQUIRED" again, request a new key at carto.com/basemaps/apikey and replace `CARTO_KEY`. Alternatively, switch to a keyless provider such as OpenFreeMap.
 - On the `*.workers.dev` URL the map shows a watermark, because the CARTO key is restricted to the custom domain. This is expected.
-- **EXIF of the latest photos** (JUJUY, B&W, SUNSHINE) is provisional until the original files are checked.
+- **EXIF of the latest photos** (JUJUY, B&W, SUNSHINE) is estimated, not read from the original files.
 
 ---
 
