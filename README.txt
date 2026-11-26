@@ -71,7 +71,7 @@ tadeoricasoli/
 ### Gallery
 - Grid of photos, each with a title and the photo's **technical data (EXIF)** in italics: camera · focal length · aperture · shutter speed · ISO.
 - **LQIP (low-quality image placeholder):** each thumbnail first shows a tiny blurred version (`w_40,e_blur:400`) and fades into the real image once it has loaded.
-- Thumbnails: `c_fill,w_800`, loaded lazily as you scroll. Full size: `c_limit,w_2560` (desktop) or `w_1800` (mobile, rewritten in `main.js`).
+- Thumbnails: `c_fill,w_800`, loaded lazily as you scroll. If the last row is incomplete for the current screen width, its photos stretch (`flex-grow: 1`) to fill the row, so there are never gaps. Full size: `c_limit,w_2560` (desktop) or `w_1800` (mobile, rewritten in `main.js`).
 - A soft radial black fade behind each title keeps the text readable on any photo.
 
 ### Lightbox (Poptrox + custom code in `main.js`)

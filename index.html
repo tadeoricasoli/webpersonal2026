@@ -225,6 +225,10 @@
 
       #contact-form .botcheck { display: none !important; }
 
+      /* Galería sin huecos: si la última fila queda incompleta (según el ancho de pantalla),
+         las fotos de esa fila se estiran en partes iguales hasta completar el ancho */
+      #main .thumb { flex-grow: 1; }
+
       /* Íconos en SVG (reemplazan a Font Awesome) */
       .icon .ico { width: auto; height: 1em; fill: currentColor; vertical-align: -0.125em; }
       ul.icons li .icon .ico { height: 1.5em; vertical-align: middle; }
