@@ -31,18 +31,19 @@
 	if (browser.canUse('transition')) {
 
 		// Play initial animations on page load.
-		// La animación de entrada arranca cuando terminó de cargar todo, o a los 1,5 s como máximo
-		// (en el celular con conexión lenta, la página no queda bloqueada esperando)
+		// La animación de entrada arranca enseguida (a los 0,25 s de tener la estructura lista),
+		// sin esperar a que terminen de bajar todas las imágenes
 		var introDone = false;
 		function startIntro() {
 			if (introDone) return;
 			introDone = true;
 			window.setTimeout(function() {
 				$body.removeClass('is-preload');
-			}, 100);
+			}, 50);
 		}
 		$window.on('load', startIntro);
-		window.setTimeout(startIntro, 1500);
+		// La estructura y las vistas previas difuminadas ya están: no hace falta esperar a que baje todo
+		$(function() { window.setTimeout(startIntro, 250); });
 
 		// Prevent transitions/animations on resize.
 		var resizeTimeout;
@@ -597,16 +598,40 @@
 
 
 
-	// hCaptcha (Web3Forms): se carga recién al abrir Contact, para no frenar la carga del sitio
+	// hCaptcha (Web3Forms): se descarga apenas hay intención de escribir (pasar el mouse por Contact,
+	// tocarlo, abrir el menú ☰ o el panel), no a todos los visitantes. Con la página ya cargada se
+	// "precalienta" la conexión con sus servidores, que no descarga nada ni envía datos.
 	(function() {
-		var loaded = false;
-		$('#footer').on('---show', function() {
+		var loaded = false, box = document.querySelector('#contact-form .h-captcha');
+		function preconnect(href) {
+			var l = document.createElement('link'); l.rel = 'preconnect'; l.href = href; l.crossOrigin = '';
+			document.head.appendChild(l);
+		}
+		function load() {
 			if (loaded) return;
 			loaded = true;
+			preconnect('https://hcaptcha.com'); preconnect('https://newassets.hcaptcha.com');
 			var sc = document.createElement('script');
 			sc.src = 'https://web3forms.com/client/script.js';
 			sc.async = true; sc.defer = true;
 			document.body.appendChild(sc);
+		}
+		if (box) box.classList.add('captcha-loading');
+		// Sacar el "cargando" cuando aparece el cuadro real
+		if (box && 'MutationObserver' in window) {
+			new MutationObserver(function(m, obs) {
+				if (box.querySelector('iframe')) { box.classList.remove('captcha-loading'); obs.disconnect(); }
+			}).observe(box, { childList: true, subtree: true });
+		}
+		$('#footer').on('---show', load);
+		var $contact = $('#header nav a').filter(function() { return /^\s*Contact/i.test($(this).text()); });
+		$contact.on('mouseenter focus', load);
+		if ($contact[0]) $contact[0].addEventListener('touchstart', load, { passive: true });
+		$('#header .nav-toggle').on('click', load);
+		$(window).on('load', function() {
+			setTimeout(function() {
+				preconnect('https://web3forms.com'); preconnect('https://js.hcaptcha.com');
+			}, 1500);
 		});
 	})();
 
@@ -719,6 +744,13 @@
 		$mapToggle.on('mouseenter focus', function() { loadLib(); });
 		if ($mapToggle[0]) $mapToggle[0].addEventListener('touchstart', function() { loadLib(); }, { passive: true });
 		$('#header .nav-toggle').on('click', function() { loadLib(); });
+		// Con la página ya cargada y quieta, bajar la librería del mapa en segundo plano
+		$(window).on('load', function() {
+			var go = function() { loadLib(); };
+			setTimeout(function() {
+				if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 }); else go();
+			}, 2500);
+		});
 	})();
 
 	// Desactivar clic en imágenes cuando está abierto el panel #footer (formulario de contacto)
