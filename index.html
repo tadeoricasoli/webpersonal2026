@@ -76,72 +76,21 @@
     <link rel="stylesheet" href="assets/css/main.css" />
     <noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
     <style>
-      /* Que el aviso de "Message Sent" quede por encima del panel de contacto (z-index 10002/10003) */
-      .swal2-container {
-        z-index: 20000 !important;
-      }
-
-      /* Pop-up con el mismo estilo que la página */
-      .swal2-container.swal2-backdrop-show {
-        background: rgba(36, 38, 41, 0.85) !important;
-      }
-      .swal2-popup {
-        background: #1f2224 !important;
-        border: 2px solid #36383c;
-        border-radius: 0 !important;
-        color: #a0a0a1 !important;
-        font-family: "Source Sans Pro", Helvetica, sans-serif !important;
-        font-weight: 300;
-        letter-spacing: 0.025em;
-        padding: 2.5em 2em 2em 2em !important;
-        width: 26em !important;
-        max-width: calc(100% - 2em);
-      }
-      .swal2-title {
-        color: #ffffff !important;
-        font-size: 1.25em !important;
-        font-weight: 300 !important;
-        letter-spacing: 0.1em !important;
-        text-transform: uppercase;
-        padding: 0.25em 0 0 0 !important;
-      }
-      .swal2-html-container {
-        color: #a0a0a1 !important;
-        font-size: 1em !important;
-        font-weight: 300 !important;
-        line-height: 1.65 !important;
-        margin: 1em 0 0 0 !important;
-      }
-      .swal2-icon {
-        transform: scale(0.75);
-        margin: 0 auto -0.5em auto !important;
-      }
-      .swal2-icon.swal2-success { border-color: #34a58e !important; color: #34a58e !important; }
-      .swal2-icon.swal2-success [class^='swal2-success-line'] { background-color: #34a58e !important; }
-      .swal2-icon.swal2-success .swal2-success-ring { border-color: rgba(52, 165, 142, 0.3) !important; }
-      .swal2-icon.swal2-success [class^='swal2-success-circular-line'],
-      .swal2-icon.swal2-success .swal2-success-fix { background-color: #1f2224 !important; }
-      .swal2-icon.swal2-error { border-color: #ff6b6b !important; }
-      .swal2-icon.swal2-error [class^='swal2-x-mark-line'] { background-color: #ff6b6b !important; }
-      .swal2-actions { margin-top: 1.75em !important; }
-      .swal2-styled.swal2-confirm {
-        background-color: #34a58e !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        color: #ffffff !important;
-        font-family: "Source Sans Pro", Helvetica, sans-serif !important;
-        font-size: 0.9em !important;
-        font-weight: 300 !important;
-        height: 3.05556em;
-        letter-spacing: 0.1em !important;
-        line-height: 3.05556em;
-        padding: 0 2.5em !important;
-        text-transform: uppercase;
-        transition: background-color 0.2s ease-in-out;
-      }
-      .swal2-styled.swal2-confirm:hover { background-color: #47c5ab !important; background-image: none !important; }
-      .swal2-styled.swal2-confirm:active { background-color: #287e6d !important; }
-      .swal2-styled.swal2-confirm:focus { box-shadow: none !important; }
+      /* Aviso propio del formulario (mismo estilo que la página), por encima del panel de contacto */
+      .pt-alert { position: fixed; inset: 0; z-index: 20000; display: flex; align-items: center; justify-content: center; padding: 1em; background: rgba(36, 38, 41, 0); transition: background 0.25s ease; }
+      .pt-alert.is-open { background: rgba(36, 38, 41, 0.85); }
+      .pt-alert-box { background: #1f2224; border: 2px solid #36383c; color: #a0a0a1; font-family: "Source Sans Pro", Helvetica, sans-serif; font-weight: 300; letter-spacing: 0.025em; text-align: center; padding: 2.25em 2em 2em; width: 26em; max-width: 100%; opacity: 0; transform: scale(0.94); transition: opacity 0.25s ease, transform 0.25s ease; }
+      .pt-alert.is-open .pt-alert-box { opacity: 1; transform: none; }
+      .pt-alert-icon svg { width: 3.4em; height: 3.4em; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+      .pt-alert-icon.is-success svg { stroke: #34a58e; }
+      .pt-alert-icon.is-error svg { stroke: #ff6b6b; }
+      .pt-alert-icon path { stroke-dasharray: 40; stroke-dashoffset: 40; transition: stroke-dashoffset 0.45s ease 0.2s; }
+      .pt-alert.is-open .pt-alert-icon path { stroke-dashoffset: 0; }
+      .pt-alert-title { color: #ffffff; font-size: 1.25em; font-weight: 300; letter-spacing: 0.1em; text-transform: uppercase; margin: 0.6em 0 0; }
+      .pt-alert-text { font-size: 1em; line-height: 1.65; margin: 0.8em 0 0; }
+      .pt-alert-btn { margin-top: 1.75em; background-color: #34a58e; border: 0; border-radius: 0; box-shadow: none; color: #ffffff; cursor: pointer; font-family: "Source Sans Pro", Helvetica, sans-serif; font-size: 0.9em; font-weight: 300; height: 3.05556em; letter-spacing: 0.1em; line-height: 3.05556em; padding: 0 2.5em; text-transform: uppercase; transition: background-color 0.2s ease-in-out; }
+      .pt-alert-btn:hover { background-color: #47c5ab; }
+      .pt-alert-btn:active { background-color: #287e6d; }
 
 
       /* Panel Gear */
@@ -273,6 +222,8 @@
       #main .thumb:nth-child(13) { transition-delay: 0.70s; }
       #main .thumb:nth-child(14) { transition-delay: 0.75s; }
       #main .thumb:nth-child(15) { transition-delay: 0.80s; }
+
+      #contact-form .botcheck { display: none !important; }
 
       /* Íconos en SVG (reemplazan a Font Awesome) */
       .icon .ico { width: auto; height: 1em; fill: currentColor; vertical-align: -0.125em; }
@@ -729,7 +680,7 @@ c0 22.0996 -17.6992 39.7002 -39.6992 39.7002c-21.6006 0 -39.2002 -17.7002 -39.20
               <input type="hidden" name="access_key" value="f9aa13bb-5222-4ef2-8a37-d82ca3463afe" />
               <input type="hidden" name="from_name" value="Web TPR" />
               <input type="hidden" name="subject" value="Web TPR – Nuevo mensaje" />
-              <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
+              <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
               <div class="fields">
                 <div class="field half">
                   <input type="text" name="name" id="nombre" placeholder="Name" required />
@@ -762,100 +713,9 @@ c0 22.0996 -17.6992 39.7002 -39.6992 39.7002c-21.6006 0 -39.2002 -17.7002 -39.20
     <script src="assets/js/breakpoints.min.js"></script>
     <script src="assets/js/util.js"></script>
     <script src="assets/js/main.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
-    <script>
-    // Envío del formulario sin PHP (Web3Forms) con el mismo aviso de antes
-    // Validación del e-mail: exige usuario, "@", dominio y una extensión (.com, .ar, etc.)
-    const emailInput = document.getElementById('email');
-    const emailError = document.getElementById('email-error');
-    const emailRegex = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)*\.[a-zA-Z]{2,}$/;
-    function validarEmail(mostrar) {
-      const v = emailInput.value.trim();
-      let msg = '';
-      if (!v) msg = 'Please enter your e-mail.';
-      else if (!v.includes('@')) msg = 'The e-mail must include an "@".';
-      else if (!emailRegex.test(v)) msg = 'Enter a valid e-mail, e.g. name@example.com';
-      emailInput.setCustomValidity(msg);
-      if (mostrar) emailError.textContent = msg;
-      return !msg;
-    }
-    emailInput.addEventListener('input', () => validarEmail(emailError.textContent !== ''));
-    emailInput.addEventListener('blur', () => validarEmail(emailInput.value.trim() !== ''));
-    emailInput.addEventListener('invalid', () => validarEmail(true));
+    <script src="assets/js/contact.js"></script>
 
-    // Anti-spam: los bots completan el formulario en segundos, llenan el campo oculto o pegan muchos enlaces
-    const pageLoaded = Date.now();
-    const sentOk = () => Swal.fire({ buttonsStyling: true, icon: 'success', title: 'Message Sent', text: 'Thank you, I will reply soon!', confirmButtonText: 'OK' });
-
-    document.getElementById('contact-form').addEventListener('submit', async function (e) {
-      e.preventDefault();
-      const form = e.target;
-      if (!validarEmail(true)) { emailInput.focus(); return; }
-      const popup = { buttonsStyling: true };
-      // 1) Campo trampa completado o envío en menos de 4 segundos: es un bot -> simular éxito sin enviar nada
-      const msgText = form.querySelector('[name="message"]').value;
-      // 1b) Palabras típicas de spam/publicidad -> también se descarta en silencio
-      const spam = /backlinks?|link building|guest post|seo services|rank your website|first page of google|crypto|bitcoin|casino|viagra|cialis|forex|loan offer|escort|porn/i;
-      if (form.querySelector('[name="botcheck"]').checked || Date.now() - pageLoaded < 4000 || spam.test(msgText)) {
-        form.reset(); sentOk(); return;
-      }
-      // 2) Mensajes con más de 2 enlaces: típico de spam/publicidad
-      const links = (msgText.match(/https?:\/\/|www\./gi) || []).length;
-      if (links > 2) {
-        Swal.fire({ ...popup, icon: 'error', title: 'Oops', text: 'Please remove the links from your message.', confirmButtonText: 'OK' });
-        return;
-      }
-      // 3) Verificación "No soy un robot" (hCaptcha vía Web3Forms)
-      const cap = form.querySelector('textarea[name="h-captcha-response"], [name="h-captcha-response"]');
-      const capErr = document.getElementById('captcha-error');
-      if (!cap || !cap.value) {
-        capErr.textContent = cap ? 'Please confirm you are not a robot.' : 'Verification is still loading, please wait a second.';
-        return;
-      }
-      capErr.textContent = '';
-      const btn = form.querySelector('input[type="submit"]');
-      btn.disabled = true; btn.value = 'Sending...';
-      try {
-        const res = await fetch(form.action, {
-          method: 'POST',
-          headers: { 'Accept': 'application/json' },
-          body: new FormData(form)
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) throw new Error(data.message || 'Error');
-        form.reset();
-        sentOk();
-      } catch (err) {
-        const detail = (err && err.message && err.message !== 'Error' && err.message !== 'Failed to fetch') ? err.message : 'Please try again later.';
-        Swal.fire({ ...popup, icon: 'error', title: 'Oops', text: 'The message could not be sent. ' + detail, confirmButtonText: 'OK' });
-      } finally {
-        btn.disabled = false; btn.value = 'Send';
-        try { if (window.hcaptcha) window.hcaptcha.reset(); } catch (_) {}
-      }
-    });
-    </script>
-
-  <script>
-  // Deshabilitar clic derecho
-  document.addEventListener('contextmenu', function (e) {
-    e.preventDefault();
-  });
-
-  // Deshabilitar teclas comunes del inspector
- document.addEventListener('keydown', function (e) {
-  const key = e.key.toLowerCase();
-
-  if (
-    e.key === 'F12' || // F12
-    (e.ctrlKey && e.shiftKey && ['i','j','c','k','s','h','e','f'].includes(key)) || // Ctrl+Shift+ combinaciones comunes
-    (e.ctrlKey && (key === 'u' || key === 'p' || key === 's')) || // Ctrl+U/P/S
-    (e.ctrlKey && e.altKey && key === 'i') // Ctrl+Alt+I
-  ) {
-    e.preventDefault();
-    alert('Access to developer tools and source code viewing is disabled.');
-  }
-});
-</script>
+    <script src="assets/js/protect.js"></script>
 
 </body>
 </html>

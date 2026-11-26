@@ -59,7 +59,9 @@ tadeoricasoli/
         ├── browser.min.js          # Template helpers
         ├── breakpoints.min.js      # Template helpers
         ├── util.js                 # Template helpers
-        └── main.js                 # Site logic (panels, lightbox gestures, map, menu…)
+        ├── main.js                 # Site logic (panels, lightbox gestures, map, menu…)
+        ├── contact.js              # Contact form: validation, anti-spam, sending, pop-up messages
+        └── protect.js              # Right-click / dev-tools shortcut blocker
 ```
 
 ---
@@ -98,7 +100,7 @@ tadeoricasoli/
   - Messages with more than 2 links are rejected.
   - Bots get a fake "success" message, so they don't retry.
 - **hCaptcha ("I am not a robot")** through Web3Forms' zero-config integration (dark theme). Its script loads as soon as there is intent to write (hovering or tapping CONTACT, opening the ☰ menu, or opening the panel), not for every visitor; after page load only a connection warm-up (preconnect) is done, which downloads nothing. A same-size placeholder with "Loading verification…" is shown until the widget appears. hCaptcha is enabled in the Web3Forms dashboard, so it is also enforced server-side.
-- Result pop-ups use **SweetAlert2**, restyled to match the site.
+- Result pop-ups are a small built-in dialog (`ptAlert` in `contact.js`) styled like the site. No external library (SweetAlert2 was removed).
 
 ### Touch devices
 - Hover effects on the gallery only apply on devices with a mouse (`@media (hover: hover) and (pointer: fine)`), so a sticky hover can't eat the first tap.
@@ -124,7 +126,7 @@ tadeoricasoli/
 | **Web3Forms** | Contact form → email, hCaptcha | Free (250 submissions/month) | Access key in the form's hidden input. hCaptcha enabled in the dashboard. |
 | **CARTO Basemaps** | Dark map tiles (`dark_all`) | Free (non-commercial, API key) | Key restricted by referer to `tadeoricasoli.com`. Attribution must stay visible. |
 | **OpenStreetMap** | Map data (via CARTO) | Free | Attribution required (already shown on the map). |
-| **unpkg / jsDelivr** | CDNs for Leaflet 1.9.4 and SweetAlert2 | Free | Leaflet is loaded lazily. |
+| **unpkg / jsDelivr** | CDNs for Leaflet 1.9.4 (jsDelivr as fallback) | Free | Loaded lazily. |
 | **Google Fonts** | Source Sans Pro | Free | |
 | **Google Search Console** | Indexing, sitemap | Free | Verified via a DNS TXT record. |
 
@@ -136,7 +138,6 @@ tadeoricasoli/
 |---|---|---|
 | jQuery | 3.6.0 | MIT |
 | Poptrox | 2.5.2-dev | MIT |
-| SweetAlert2 | 11 (jsDelivr CDN) | MIT |
 | Leaflet | 1.9.4 | BSD-2-Clause |
 | Font Awesome icons (inline SVG) | Free 7.x | Icons: CC BY 4.0 |
 | Source Sans Pro | — | SIL OFL 1.1 |
@@ -195,12 +196,10 @@ Do **not** commit private secrets: API secrets, passwords, Cloudflare tokens or 
 ## Security
 
 - **Security headers** (`_headers` file, applied by Cloudflare Workers static assets):
-  - `X-Content-Type-Options: nosniff`
-  - `X-Frame-Options: DENY` and CSP `frame-ancestors 'none'`: the site can't be embedded in other pages (prevents clickjacking).
-  - `Referrer-Policy: strict-origin-when-cross-origin`
-  - `Permissions-Policy`: camera, microphone, geolocation, payment and USB disabled.
-  - `Cross-Origin-Opener-Policy: same-origin`
-  - CSP `base-uri 'self'; object-src 'none'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests`
+  - `Strict-Transport-Security: max-age=15768000` (6 months, no preload).
+  - `Content-Security-Policy` with an explicit allow-list: `default-src 'self'`; scripts only from the site, Web3Forms, hCaptcha, unpkg/jsDelivr (Leaflet) and Cloudflare Web Analytics (no `'unsafe-inline'` for scripts: all JavaScript lives in files); styles from the site (inline allowed), Google Fonts, unpkg/jsDelivr and hCaptcha; images from the site, Cloudinary, CARTO and OpenStreetMap; frames only hCaptcha; `object-src 'none'`, `base-uri 'self'`, `form-action 'self' https://api.web3forms.com`, `frame-ancestors 'none'`, `upgrade-insecure-requests`.
+  - `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera, microphone, geolocation, payment, USB off), `Cross-Origin-Opener-Policy: same-origin`.
+  - **If you add a new external service** (a video embed, a widget, a new CDN), add its domain to the right directive in `_headers`, or the browser will block it.
 - **Cloudflare:** Always Use HTTPS, DNSSEC, `www` → root 301 redirect.
 - **Email anti-spoofing** (the domain sends no email): SPF `v=spf1 -all`, DMARC `p=reject`, null DKIM `*._domainkey` `v=DKIM1; p=`.
 - **Contact form:** honeypot, timing check, spam keywords, link limit and hCaptcha (enforced by Web3Forms).
@@ -247,6 +246,6 @@ Do **not** commit private secrets: API secrets, passwords, Cloudflare tokens or 
 - Icons: **[Font Awesome Free](https://fontawesome.com)** by Fonticons, Inc. Icons licensed under [CC BY 4.0](https://fontawesome.com/license/free).
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Map tiles © [CARTO](https://carto.com/attributions).
 - [Leaflet](https://leafletjs.com) © Volodymyr Agafonkin (BSD-2-Clause).
-- [jQuery](https://jquery.com) (MIT), [Poptrox](https://github.com/ajlkn/jquery.poptrox) by @ajlkn (MIT), [SweetAlert2](https://sweetalert2.github.io) (MIT).
+- [jQuery](https://jquery.com) (MIT), [Poptrox](https://github.com/ajlkn/jquery.poptrox) by @ajlkn (MIT).
 - Font: Source Sans Pro by Adobe (SIL OFL 1.1).
 - All photographs © the site owner. All rights reserved; they are **not** covered by any open license.
